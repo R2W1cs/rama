@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+:root {
+  --sky-deep: #07111f;
+  --sky-mid: #12263d;
+  --horizon: #2a3f55;
+  --sand: #c4a574;
+  --ember: #e8b86a;
+  --lantern: #ffd89a;
+  --mist: #8fa4b8;
+  --text: #f3efe6;
+  --text-soft: #c5bba8;
+  --glow: rgba(232, 184, 106, 0.45);
+}
+
+@theme inline {
+  --color-sky-deep: var(--sky-deep);
+  --color-sky-mid: var(--sky-mid);
+  --color-horizon: var(--horizon);
+  --color-sand: var(--sand);
+  --color-ember: var(--ember);
+  --color-lantern: var(--lantern);
+  --color-mist: var(--mist);
+  --color-text: var(--text);
+  --color-text-soft: var(--text-soft);
+  --font-display: var(--font-display);
+  --font-arabic: var(--font-arabic);
+  --font-sans: var(--font-arabic);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sky-deep);
+  color: var(--text);
+  font-family: var(--font-arabic), "Noto Naskh Arabic", Tahoma, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(232, 184, 106, 0.35);
+  color: var(--text);
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic), "Noto Naskh Arabic", serif;
+}
+
+/* Atmosphere */
+.dusk-sky {
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 100%, #3d2a1c 0%, transparent 55%),
+    radial-gradient(ellipse 80% 50% at 70% 20%, rgba(90, 120, 160, 0.25) 0%, transparent 50%),
+    linear-gradient(180deg, #050b14 0%, var(--sky-deep) 35%, var(--sky-mid) 70%, var(--horizon) 100%);
+}
+
+.grain::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lantern-birth {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 20px) scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -8px) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes fade-scene {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-scene {
+  animation: fade-scene 0.7s ease both;
+}
+
+.animate-float {
+  animation: float-soft 5s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: pulse-glow 3.5s ease-in-out infinite;
+}
+
+.star {
+  animation: twinkle var(--twinkle-duration, 3s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+.lantern-spawn {
+  animation: lantern-birth 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn-soft {
+  appearance: none;
+  border: 1px solid rgba(232, 184, 106, 0.35);
+  background: rgba(232, 184, 106, 0.08);
+  color: var(--text);
+  padding: 0.85rem 1.6rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.btn-soft:hover {
+  background: rgba(232, 184, 106, 0.18);
+  border-color: rgba(232, 184, 106, 0.55);
+  transform: translateY(-1px);
+}
+
+.btn-soft:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+}
+
+.story-visual {
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-scene,
+  .animate-float,
+  .animate-glow,
+  .star,
+  .lantern-spawn {
+    animation: none !important;
+  }
+}
