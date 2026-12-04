@@ -128,25 +128,13 @@ export function Experience() {
             <p className="font-arabic animate-rise mt-4 text-sm text-mist">
               {opening.note}
             </p>
-            <div className="animate-rise mt-8 flex flex-col items-center gap-3">
-              <button
-                type="button"
-                className="font-arabic rounded-full border border-ember/40 bg-ember/10 px-5 py-2.5 text-sm text-lantern"
-                onClick={startMusic}
-              >
-                تشغيل موسيقى درامية
-              </button>
-              <p className="font-arabic text-[11px] text-mist/80">
-                اضغطي هنا — موسيقى حب درامية بتضل معكِ بالقصة
-              </p>
-              <button
-                type="button"
-                className="btn-soft font-arabic mt-2"
-                onClick={startStory}
-              >
-                {ui.enter}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="btn-soft font-arabic animate-rise mt-10"
+              onClick={startStory}
+            >
+              {ui.enter}
+            </button>
           </section>
         )}
 
@@ -161,16 +149,6 @@ export function Experience() {
             <p className="font-arabic mx-auto mt-4 max-w-md text-center text-base leading-8 text-text-soft">
               {ui.welcomeBackSub}
             </p>
-
-            <div className="mx-auto mt-4">
-              <button
-                type="button"
-                className="btn-soft font-arabic"
-                onClick={startMusic}
-              >
-                تشغيل الموسيقى
-              </button>
-            </div>
 
             <div className="mt-10 grid gap-3">
               {doors.map((door) => (
