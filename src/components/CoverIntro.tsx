@@ -101,7 +101,7 @@ export function CoverIntro({ onComplete }: { onComplete: () => void }) {
             {phase === "merge" && <span className="light-center animate-glow" />}
           </div>
           <p className="font-arabic animate-rise mt-8 max-w-xs text-lg leading-9 text-text-soft">
-            نورين… بيلتقيوا.
+            نورين… بيلتقوا.
             <br />
             <span className="text-ember">أنا الغطاء… وإنتي القلب.</span>
           </p>
