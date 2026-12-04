@@ -177,7 +177,7 @@ export function Experience() {
             <div className="min-h-[9.5rem] text-center">
               <p
                 key={`${scene.id}-${lineIndex}`}
-                className="font-arabic animate-rise mx-auto max-w-lg text-xl leading-10 text-text sm:text-2xl sm:leading-[2.75rem]"
+                className="font-arabic story-line-in mx-auto max-w-lg text-xl leading-10 text-text sm:text-2xl sm:leading-[2.75rem]"
               >
                 {scene.lines[lineIndex]}
               </p>
