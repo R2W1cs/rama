@@ -16,11 +16,32 @@ const arabic = Noto_Naskh_Arabic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://rama-theta-blush.vercel.app"),
   title: site.title,
   description: site.description,
   robots: {
     index: false,
     follow: false,
+  },
+  openGraph: {
+    title: site.title,
+    description: site.description,
+    images: [
+      {
+        url: "/images/cover.jpg",
+        width: 1024,
+        height: 1024,
+        alt: "راما وريان",
+      },
+    ],
+    locale: "ar_JO",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+    images: ["/images/cover.jpg"],
   },
 };
 

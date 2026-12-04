@@ -1,19 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   closing,
   doors,
   from,
   layerForDoor,
   letter,
-  opening,
   rama,
   storyScenes,
   ui,
   type DoorId,
 } from "@/content/rama";
 import { markCompletion, readProgress, type Progress } from "@/lib/progress";
+import { CoverIntro } from "./CoverIntro";
 import { SoftSound, type SoftSoundHandle } from "./SoftSound";
 import { Starfield } from "./Starfield";
 import { StoryVisual } from "./StoryVisual";
@@ -58,11 +58,17 @@ export function Experience() {
     void soundRef.current?.start();
   }
 
-  function startStory() {
+  const beginFromCover = useCallback(() => {
     startMusic();
     setSceneIndex(0);
     setLineIndex(0);
     setMode("story");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function startStory() {
+    startMusic();
+    setMode("open");
   }
 
   function advanceStory() {
@@ -111,32 +117,7 @@ export function Experience() {
       />
 
       <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 py-10 sm:px-8">
-        {mode === "open" && (
-          <section className="animate-scene flex flex-1 flex-col items-center justify-center text-center">
-            <p className="font-arabic animate-rise text-2xl text-sand sm:text-3xl">
-              {opening.greeting}
-            </p>
-            <h1 className="font-arabic animate-rise mt-4 text-6xl font-medium text-text sm:text-8xl">
-              {rama.firstName}
-            </h1>
-            <p className="font-arabic animate-rise mt-4 text-xl text-ember/90 sm:text-2xl">
-              {opening.headline}
-            </p>
-            <p className="font-arabic animate-rise mx-auto mt-5 max-w-md text-base leading-8 text-text-soft sm:text-lg">
-              {opening.sub}
-            </p>
-            <p className="font-arabic animate-rise mt-4 text-sm text-mist">
-              {opening.note}
-            </p>
-            <button
-              type="button"
-              className="btn-soft font-arabic animate-rise mt-10"
-              onClick={startStory}
-            >
-              {ui.enter}
-            </button>
-          </section>
-        )}
+        {mode === "open" && <CoverIntro onComplete={beginFromCover} />}
 
         {mode === "hub" && (
           <section className="animate-scene flex flex-1 flex-col justify-center py-6">
