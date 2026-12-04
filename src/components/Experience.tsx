@@ -16,12 +16,14 @@ import { markCompletion, readProgress, type Progress } from "@/lib/progress";
 import { CoverIntro } from "./CoverIntro";
 import { SoftSound, type SoftSoundHandle } from "./SoftSound";
 import { Starfield } from "./Starfield";
+import { StarsDua } from "./StarsDua";
 import { StoryVisual } from "./StoryVisual";
 
 type Mode =
   | "boot"
   | "open"
   | "story"
+  | "stars"
   | "letter"
   | "close"
   | "hub"
@@ -82,6 +84,10 @@ export function Experience() {
       setLineIndex(0);
       return;
     }
+    setMode("stars");
+  }
+
+  function finishStars() {
     setLetterIndex(0);
     setMode("letter");
   }
@@ -184,12 +190,14 @@ export function Experience() {
               >
                 {sceneIndex === storyScenes.length - 1 &&
                 lineIndex === scene.lines.length - 1
-                  ? ui.readLetter
+                  ? ui.toStars
                   : ui.next}
               </button>
             </div>
           </section>
         )}
+
+        {mode === "stars" && <StarsDua onDone={finishStars} />}
 
         {mode === "letter" && (
           <section className="animate-scene flex flex-1 flex-col items-center justify-center py-8">
