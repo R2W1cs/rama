@@ -212,6 +212,23 @@ export const letter = {
   signOff: "بكل قلبي،",
 };
 
+/**
+ * قسم الفيديو — رسالة من ريان لراما، باللهجة الأردنية، بمشهد Roblox-style.
+ * الفيديو نفسه بمجلد public/video؛ هون بس العناوين والأزرار.
+ */
+export const loveVideo = {
+  label: "رسالة فيديو",
+  title: "رسالة مني إلك",
+  sub: "مو كلام مكتوب… اسمعيني لآخره.",
+  cta: "شغّلي الرسالة",
+  length: "دقيقة و٣٥ ثانية",
+  hint: "المسّي الشاشة توقّفيها أو تكمّليها",
+  replay: "عاوديها",
+  finish: "خليكِ لحظة",
+  src: "/video/li-rama.mp4",
+  poster: "/video/li-rama-poster.jpg",
+};
+
 export type DoorId = "rayen" | "family" | "mahmoud" | "who";
 
 export const doors: {

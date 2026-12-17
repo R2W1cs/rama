@@ -7,6 +7,7 @@ import {
   from,
   layerForDoor,
   letter,
+  loveVideo,
   rama,
   storyScenes,
   ui,
@@ -14,6 +15,7 @@ import {
 } from "@/content/rama";
 import { markCompletion, readProgress, type Progress } from "@/lib/progress";
 import { CoverIntro } from "./CoverIntro";
+import { LoveMessage } from "./LoveMessage";
 import { SoftSound, type SoftSoundHandle } from "./SoftSound";
 import { Starfield } from "./Starfield";
 import { StarsDua } from "./StarsDua";
@@ -25,6 +27,7 @@ type Mode =
   | "story"
   | "stars"
   | "letter"
+  | "video"
   | "close"
   | "hub"
   | "door";
@@ -41,6 +44,7 @@ export function Experience() {
   const [letterIndex, setLetterIndex] = useState(0);
   const [activeDoor, setActiveDoor] = useState<DoorId | null>(null);
   const [doorLine, setDoorLine] = useState(0);
+  const [videoReturn, setVideoReturn] = useState<"hub" | "close">("hub");
   const soundRef = useRef<SoftSoundHandle>(null);
 
   useEffect(() => {
@@ -92,10 +96,16 @@ export function Experience() {
     setMode("letter");
   }
 
-  function finishJourney() {
+  function openVideo(returnTo: "hub" | "close") {
+    startMusic();
+    setVideoReturn(returnTo);
+    setMode("video");
+  }
+
+  function finishVideo() {
     const next = markCompletion();
     setProgress(next);
-    setMode("close");
+    setMode(videoReturn === "close" ? "close" : "hub");
   }
 
   function openDoor(id: DoorId) {
@@ -137,7 +147,27 @@ export function Experience() {
               {ui.welcomeBackSub}
             </p>
 
-            <div className="mt-10 grid gap-3">
+            <button
+              type="button"
+              onClick={() => openVideo("hub")}
+              className="group relative mt-9 flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-ember/35 bg-gradient-to-l from-ember/[0.14] via-white/[0.05] to-transparent px-5 py-4 text-right transition hover:border-ember/60 hover:from-ember/[0.2]"
+            >
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-lantern/45 bg-lantern/15 shadow-[0_0_26px_6px_rgba(255,216,154,0.16)]">
+                <svg viewBox="0 0 24 24" className="h-4 w-4 translate-x-[1px] fill-lantern">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="font-arabic block text-lg text-text">
+                  {loveVideo.title}
+                </span>
+                <span className="font-arabic mt-1 block text-sm text-mist">
+                  {loveVideo.sub}
+                </span>
+              </span>
+            </button>
+
+            <div className="mt-3 grid gap-3">
               {doors.map((door) => (
                 <button
                   key={door.id}
@@ -230,13 +260,17 @@ export function Experience() {
                 <button
                   type="button"
                   className="btn-soft font-arabic"
-                  onClick={finishJourney}
+                  onClick={() => openVideo("close")}
                 >
-                  {ui.finish}
+                  {loveVideo.cta}
                 </button>
               )}
             </div>
           </section>
+        )}
+
+        {mode === "video" && (
+          <LoveMessage onDone={finishVideo} onStartMusic={startMusic} />
         )}
 
         {mode === "close" && (

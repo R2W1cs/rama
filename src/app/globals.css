@@ -860,6 +860,108 @@ body {
   }
 }
 
+/* ---------- video message section ---------- */
+.lm-stage {
+  box-shadow:
+    0 34px 90px -34px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(232, 184, 106, 0.08),
+    inset 0 0 60px rgba(4, 9, 16, 0.6);
+  background: var(--sky-deep);
+}
+
+@keyframes lm-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.lm-line {
+  animation: lm-line-in 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lm-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.lm-word {
+  display: inline-block;
+  animation: lm-word-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lm-ken-burns {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(0, -2.5%, 0);
+  }
+}
+
+.lm-ken-burns {
+  animation: lm-ken-burns 104s ease-out forwards;
+}
+
+@keyframes lm-ember {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.5);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  75% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate3d(var(--lm-drift, 0px), -170px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.lm-ember {
+  animation-name: lm-ember;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes lm-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.1);
+  }
+}
+
+.lm-pulse {
+  animation: lm-pulse 4.4s ease-in-out infinite;
+}
+
+.lm-paused *,
+.lm-paused *::before,
+.lm-paused *::after {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
   .animate-scene,
@@ -897,7 +999,12 @@ body {
   .sv-star-halo,
   .sv-us-left,
   .sv-us-right,
-  .sv-us-link {
+  .sv-us-link,
+  .lm-line,
+  .lm-word,
+  .lm-ken-burns,
+  .lm-ember,
+  .lm-pulse {
     animation: none !important;
   }
 }
