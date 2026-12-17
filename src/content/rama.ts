@@ -39,6 +39,31 @@ export const ui = {
     n <= 1 ? "أول زيارة كاملة" : `كمّلتي المكان ${n} مرّات`,
 };
 
+/** مساحة راما — كلماتها هي، بتبقى في متصفحها فقط */
+export const herSpace = {
+  label: "مساحة إلكِ",
+  title: "قولي شي… أنا هون",
+  sub: "ما بدي شي معيّن. اكتبي شو ما بجي بالبال، وبتبقى هون.",
+  placeholder: "كلمة… أو جملة… أو دعاء",
+  save: "اتركيها",
+  saved: "بقت هون. وشكرًا إنكِ قلتيها.",
+  hint: "كلماتكِ بتبقى على جهازكِ أنتِ.",
+  share: "بعتيها لريان",
+  shared: "اننسخت… الصقيها إلّي وأنا بقرأها كلها.",
+  shareTitle: "كلمات راما",
+  count: (n: number) => (n === 1 ? "كلمة واحدة" : `${n} كلمات`),
+  date: (iso: string) => {
+    try {
+      return new Intl.DateTimeFormat("ar-JO", {
+        day: "numeric",
+        month: "long",
+      }).format(new Date(iso));
+    } catch {
+      return "";
+    }
+  },
+};
+
 /** المشاهد الطويلة — أول زيارة */
 export const storyScenes: {
   id: string;

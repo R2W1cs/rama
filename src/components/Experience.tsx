@@ -15,6 +15,7 @@ import {
 } from "@/content/rama";
 import { markCompletion, readProgress, type Progress } from "@/lib/progress";
 import { CoverIntro } from "./CoverIntro";
+import { HerWords } from "./HerWords";
 import { LoveMessage } from "./LoveMessage";
 import { SoftSound, type SoftSoundHandle } from "./SoftSound";
 import { Starfield } from "./Starfield";
@@ -191,6 +192,8 @@ export function Experience() {
                 </button>
               ))}
             </div>
+
+            <HerWords />
 
             <button
               type="button"
