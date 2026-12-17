@@ -44,7 +44,6 @@ export function Experience() {
   const [letterIndex, setLetterIndex] = useState(0);
   const [activeDoor, setActiveDoor] = useState<DoorId | null>(null);
   const [doorLine, setDoorLine] = useState(0);
-  const [videoReturn, setVideoReturn] = useState<"hub" | "close">("hub");
   const soundRef = useRef<SoftSoundHandle>(null);
 
   useEffect(() => {
@@ -96,16 +95,21 @@ export function Experience() {
     setMode("letter");
   }
 
-  function openVideo(returnTo: "hub" | "close") {
+  function finishJourney() {
+    const next = markCompletion();
+    setProgress(next);
+    setMode("close");
+  }
+
+  // The film is a gift for coming back — only reachable from the hub,
+  // which itself only appears on a later visit (readProgress > 0).
+  function openVideo() {
     startMusic();
-    setVideoReturn(returnTo);
     setMode("video");
   }
 
   function finishVideo() {
-    const next = markCompletion();
-    setProgress(next);
-    setMode(videoReturn === "close" ? "close" : "hub");
+    setMode("hub");
   }
 
   function openDoor(id: DoorId) {
@@ -149,7 +153,7 @@ export function Experience() {
 
             <button
               type="button"
-              onClick={() => openVideo("hub")}
+              onClick={openVideo}
               className="group relative mt-9 flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-ember/35 bg-gradient-to-l from-ember/[0.14] via-white/[0.05] to-transparent px-5 py-4 text-right transition hover:border-ember/60 hover:from-ember/[0.2]"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-lantern/45 bg-lantern/15 shadow-[0_0_26px_6px_rgba(255,216,154,0.16)]">
@@ -260,7 +264,7 @@ export function Experience() {
                 <button
                   type="button"
                   className="btn-soft font-arabic"
-                  onClick={() => openVideo("close")}
+                  onClick={finishJourney}
                 >
                   {loveVideo.cta}
                 </button>
@@ -287,13 +291,9 @@ export function Experience() {
             <p className="font-arabic mt-8 text-sm text-mist">
               لـ {rama.fullName} — بحب من {from.name}
             </p>
-            <button
-              type="button"
-              className="btn-soft font-arabic mt-8"
-              onClick={() => setMode("hub")}
-            >
-              {ui.backHome}
-            </button>
+            <p className="font-arabic mt-10 text-sm text-mist">
+              {ui.untilReturn}
+            </p>
           </section>
         )}
 
