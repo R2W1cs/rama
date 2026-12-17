@@ -88,7 +88,7 @@ export function Experience() {
       setLineIndex(0);
       return;
     }
-    setMode("stars");
+    openVideo();
   }
 
   function finishStars() {
@@ -102,15 +102,14 @@ export function Experience() {
     setMode("close");
   }
 
-  // The film is a gift for coming back — only reachable from the hub,
-  // which itself only appears on a later visit (readProgress > 0).
+  // The film plays inside the first journey, right after scene 13.
   function openVideo() {
     startMusic();
     setMode("video");
   }
 
   function finishVideo() {
-    setMode("hub");
+    setMode("stars");
   }
 
   function openDoor(id: DoorId) {
@@ -152,27 +151,7 @@ export function Experience() {
               {ui.welcomeBackSub}
             </p>
 
-            <button
-              type="button"
-              onClick={openVideo}
-              className="group relative mt-9 flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-ember/35 bg-gradient-to-l from-ember/[0.14] via-white/[0.05] to-transparent px-5 py-4 text-right transition hover:border-ember/60 hover:from-ember/[0.2]"
-            >
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-lantern/45 bg-lantern/15 shadow-[0_0_26px_6px_rgba(255,216,154,0.16)]">
-                <svg viewBox="0 0 24 24" className="h-4 w-4 translate-x-[1px] fill-lantern">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </span>
-              <span className="min-w-0">
-                <span className="font-arabic block text-lg text-text">
-                  {loveVideo.title}
-                </span>
-                <span className="font-arabic mt-1 block text-sm text-mist">
-                  {loveVideo.sub}
-                </span>
-              </span>
-            </button>
-
-            <div className="mt-3 grid gap-3">
+            <div className="mt-9 grid gap-3">
               {doors.map((door) => (
                 <button
                   key={door.id}
@@ -227,7 +206,7 @@ export function Experience() {
               >
                 {sceneIndex === storyScenes.length - 1 &&
                 lineIndex === scene.lines.length - 1
-                  ? ui.toStars
+                  ? loveVideo.cta
                   : ui.next}
               </button>
             </div>
@@ -269,7 +248,7 @@ export function Experience() {
                   className="btn-soft font-arabic"
                   onClick={finishJourney}
                 >
-                  {loveVideo.cta}
+                  {ui.finish}
                 </button>
               )}
             </div>
