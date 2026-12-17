@@ -274,7 +274,7 @@ export const loveVideo = {
   length: "دقيقة و٣٥ ثانية",
   hint: "المسّي الشاشة توقّفيها أو تكمّليها",
   replay: "عاوديها",
-  finish: "خليكِ لحظة",
+  finish: "نوري سماكِ",
   src: "/video/li-rama.mp4",
   poster: "/video/li-rama-poster.jpg",
 };
