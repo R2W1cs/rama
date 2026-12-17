@@ -10,6 +10,8 @@ import {
 
 export type SoftSoundHandle = {
   start: () => Promise<void>;
+  playMusic: (src: string) => Promise<void>;
+  backToLove: () => Promise<void>;
 };
 
 export const SoftSound = forwardRef<SoftSoundHandle>(function SoftSound(
@@ -54,7 +56,28 @@ export const SoftSound = forwardRef<SoftSoundHandle>(function SoftSound(
     }
   }
 
-  useImperativeHandle(ref, () => ({ start }), []);
+  async function playMusic(src: string) {
+    const audio = audioRef.current;
+    if (!audio) return;
+    await fadeTo(audio, 0.0001, 500);
+    audio.pause();
+    audio.src = src;
+    audio.currentTime = 0;
+    try {
+      await audio.play();
+      startedRef.current = true;
+      setOn(true);
+      await fadeTo(audio, 0.55, 1200);
+    } catch {
+      setOn(false);
+    }
+  }
+
+  async function backToLove() {
+    await playMusic("/audio/love.mp3");
+  }
+
+  useImperativeHandle(ref, () => ({ start, playMusic, backToLove }), []);
 
   useEffect(() => {
     const audio = new Audio("/audio/love.mp3");

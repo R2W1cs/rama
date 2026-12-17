@@ -1,24 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   closing,
-  doors,
   from,
-  layerForDoor,
   letter,
   loveVideo,
+  pickSurprise,
   rama,
+  returnLine,
   storyScenes,
+  surpriseCard,
   ui,
-  type DoorId,
+  type Surprise,
 } from "@/content/rama";
 import { markCompletion, readProgress, type Progress } from "@/lib/progress";
+import { readLastSurprise, writeLastSurprise } from "@/lib/surprise";
 import { CoverIntro } from "./CoverIntro";
 import { HerWords } from "./HerWords";
 import { LoveMessage } from "./LoveMessage";
 import { SoftSound, type SoftSoundHandle } from "./SoftSound";
 import { Starfield } from "./Starfield";
+import { SurpriseMessage } from "./SurpriseMessage";
 import { StarsDua } from "./StarsDua";
 import { StoryVisual } from "./StoryVisual";
 
@@ -31,7 +34,7 @@ type Mode =
   | "video"
   | "close"
   | "hub"
-  | "door";
+  | "surprise";
 
 export function Experience() {
   const [ready, setReady] = useState(false);
@@ -43,8 +46,7 @@ export function Experience() {
   const [sceneIndex, setSceneIndex] = useState(0);
   const [lineIndex, setLineIndex] = useState(0);
   const [letterIndex, setLetterIndex] = useState(0);
-  const [activeDoor, setActiveDoor] = useState<DoorId | null>(null);
-  const [doorLine, setDoorLine] = useState(0);
+  const [surprise, setSurprise] = useState<Surprise | null>(null);
   const soundRef = useRef<SoftSoundHandle>(null);
 
   useEffect(() => {
@@ -55,10 +57,6 @@ export function Experience() {
   }, []);
 
   const scene = storyScenes[sceneIndex];
-  const doorContent = useMemo(() => {
-    if (!activeDoor) return null;
-    return layerForDoor(activeDoor, Math.max(progress.completions, 1));
-  }, [activeDoor, progress.completions]);
 
   function startMusic() {
     void soundRef.current?.start();
@@ -112,10 +110,12 @@ export function Experience() {
     setMode("stars");
   }
 
-  function openDoor(id: DoorId) {
-    setActiveDoor(id);
-    setDoorLine(0);
-    setMode("door");
+  function openSurprise() {
+    const next = pickSurprise(readLastSurprise());
+    writeLastSurprise(next.id);
+    setSurprise(next);
+    startMusic();
+    setMode("surprise");
   }
 
   if (!ready || mode === "boot") {
@@ -141,46 +141,48 @@ export function Experience() {
 
         {mode === "hub" && (
           <section className="animate-scene flex flex-1 flex-col justify-center py-6">
-            <p className="font-arabic text-center text-sm text-mist">
-              {ui.completionsLabel(progress.completions)}
-            </p>
-            <h2 className="font-arabic mt-3 text-center text-4xl text-text">
-              {ui.welcomeBack}
+            <h2 className="font-arabic mt-3 text-center text-3xl leading-[1.7] text-text">
+              {returnLine(progress.lastCompletedAt)}
             </h2>
             <p className="font-arabic mx-auto mt-4 max-w-md text-center text-base leading-8 text-text-soft">
               {ui.welcomeBackSub}
             </p>
 
-            <div className="mt-9 grid gap-3">
-              {doors.map((door) => (
-                <button
-                  key={door.id}
-                  type="button"
-                  onClick={() => {
-                    startMusic();
-                    openDoor(door.id);
-                  }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 text-right transition hover:border-ember/40 hover:bg-white/[0.07]"
-                >
-                  <span className="font-arabic block text-lg text-text">
-                    {door.title}
-                  </span>
-                  <span className="font-arabic mt-1 block text-sm text-mist">
-                    {door.subtitle}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <HerWords />
+            <button
+              type="button"
+              onClick={openSurprise}
+              className="group relative mt-9 flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-ember/40 bg-gradient-to-l from-ember/[0.18] via-white/[0.05] to-transparent px-5 py-5 text-right transition hover:border-ember/70 hover:from-ember/[0.26]"
+            >
+              <span className="lm-pulse grid h-12 w-12 shrink-0 place-items-center rounded-full border border-lantern/50 bg-lantern/15 shadow-[0_0_26px_6px_rgba(255,216,154,0.18)]">
+                <svg viewBox="0 0 24 24" className="h-5 w-5 fill-lantern">
+                  <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z" />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="font-arabic block text-xs text-lantern">
+                  {surpriseCard.label}
+                </span>
+                <span className="font-arabic mt-1 block text-lg text-text">
+                  {surpriseCard.title}
+                </span>
+                <span className="font-arabic mt-1 block text-sm text-mist">
+                  {surpriseCard.sub}
+                </span>
+              </span>
+            </button>
+            <p className="font-arabic mt-3 text-center text-xs text-mist/70">
+              {surpriseCard.hint}
+            </p>
 
             <button
               type="button"
-              className="btn-soft font-arabic mx-auto mt-8"
-              onClick={startStory}
+              onClick={openSurprise}
+              className="btn-soft font-arabic mx-auto mt-4"
             >
-              {ui.replayStory}
+              {surpriseCard.cta}
             </button>
+
+            <HerWords />
           </section>
         )}
 
@@ -279,47 +281,13 @@ export function Experience() {
           </section>
         )}
 
-        {mode === "door" && activeDoor && doorContent && (
-          <section className="animate-scene flex flex-1 flex-col items-center justify-center py-8">
-            <p className="font-arabic text-sm text-mist">
-              {doors.find((d) => d.id === activeDoor)?.title}
-            </p>
-            {doorContent.title && (
-              <p className="font-arabic mt-2 text-ember">{doorContent.title}</p>
-            )}
-            <article className="mt-6 w-full max-w-lg text-center">
-              <p
-                key={`${activeDoor}-${doorLine}-${progress.completions}`}
-                className="font-arabic animate-rise text-xl leading-10 text-text sm:text-2xl"
-              >
-                {doorContent.lines[doorLine]}
-              </p>
-            </article>
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              {doorLine < doorContent.lines.length - 1 ? (
-                <button
-                  type="button"
-                  className="btn-soft font-arabic"
-                  onClick={() => setDoorLine((i) => i + 1)}
-                >
-                  {ui.next}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-soft font-arabic"
-                  onClick={() => {
-                    const next = markCompletion();
-                    setProgress(next);
-                    setMode("hub");
-                    setActiveDoor(null);
-                  }}
-                >
-                  {ui.backHome}
-                </button>
-              )}
-            </div>
-          </section>
+        {mode === "surprise" && surprise && (
+          <SurpriseMessage
+            surprise={surprise}
+            onBack={() => setMode("hub")}
+            onMusic={(src) => void soundRef.current?.playMusic(src)}
+            onMusicBack={() => void soundRef.current?.backToLove()}
+          />
         )}
       </main>
     </div>

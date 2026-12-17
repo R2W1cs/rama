@@ -200,6 +200,42 @@ body {
   outline-offset: 3px;
 }
 
+.surprise-line {
+  animation: sur-in 0.9s ease both;
+}
+
+.surprise.rise .surprise-line {
+  animation: sur-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.surprise.bloom .surprise-line {
+  animation: sur-bloom 1.1s ease forwards;
+}
+
+.surprise.drift .surprise-line {
+  animation: sur-drift 1.2s ease forwards;
+}
+
+@keyframes sur-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sur-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes sur-bloom {
+  0% { opacity: 0; transform: scale(0.94); letter-spacing: 0.04em; }
+  100% { opacity: 1; transform: scale(1); letter-spacing: 0; }
+}
+
+@keyframes sur-drift {
+  0% { opacity: 0; transform: translateX(-14px); filter: blur(4px); }
+  100% { opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+
 .her-input:focus-visible {
   outline: 2px solid var(--ember);
   outline-offset: 2px;
@@ -1033,7 +1069,10 @@ body {
   .lm-ken-burns,
   .lm-ember,
   .lm-pulse,
-  .her-note {
+  .her-note,
+  .surprise-line,
+  .surprise .surprise-line {
     animation: none !important;
+    opacity: 1;
   }
 }
