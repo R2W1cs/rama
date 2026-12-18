@@ -47,6 +47,13 @@ export function CoverIntro({ onComplete }: { onComplete: () => void }) {
         >
           {opening.greeting}
         </p>
+        <p
+          className={`font-arabic mt-2 text-sm tracking-wide text-ember/80 transition-all duration-700 sm:text-base ${
+            phase === "dive" ? "translate-y-3 opacity-0" : "opacity-100"
+          }`}
+        >
+          {opening.tagline}
+        </p>
 
         <button
           type="button"
@@ -73,7 +80,7 @@ export function CoverIntro({ onComplete }: { onComplete: () => void }) {
           {imageOk ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src="/images/cover.jpg"
+              src="/images/cover-v2.jpg"
               alt={`${rama.firstName} وريان`}
               className="cover-photo"
               draggable={false}
@@ -123,9 +130,9 @@ export function CoverIntro({ onComplete }: { onComplete: () => void }) {
             {phase === "merge" && <span className="light-center animate-glow" />}
           </div>
           <p className="font-arabic animate-rise mt-8 max-w-xs text-lg leading-9 text-text-soft">
-            نورين… بيلتقوا.
+            نورين بيلتقوا.
             <br />
-            <span className="text-ember">أنا الغطاء… وإنتي القلب.</span>
+            <span className="text-ember">أنا الغطاء، وإنتي القلب.</span>
           </p>
         </div>
       )}

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     description: site.description,
     images: [
       {
-        url: "/images/cover.jpg",
+        url: "/images/cover-v2.jpg",
         width: 1024,
         height: 1024,
         alt: "راما وريان",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: site.title,
     description: site.description,
-    images: ["/images/cover.jpg"],
+    images: ["/images/cover-v2.jpg"],
   },
 };
 
