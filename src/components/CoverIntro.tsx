@@ -7,6 +7,7 @@ type Phase = "idle" | "dive" | "lights" | "merge";
 
 export function CoverIntro({ onComplete }: { onComplete: () => void }) {
   const [phase, setPhase] = useState<Phase>("idle");
+  const [imageOk, setImageOk] = useState(true);
 
   useEffect(() => {
     if (phase !== "dive") return;
@@ -57,14 +58,35 @@ export function CoverIntro({ onComplete }: { onComplete: () => void }) {
         >
           <span className="cover-ring" aria-hidden />
           <span className="cover-ring cover-ring-delay" aria-hidden />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/cover.jpg"
-            alt={`${rama.firstName} وريان`}
-            className="cover-photo"
-            draggable={false}
-          />
+          <span className="cover-heart cover-heart-1" aria-hidden>
+            ♥
+          </span>
+          <span className="cover-heart cover-heart-2" aria-hidden>
+            ♥
+          </span>
+          <span className="cover-heart cover-heart-3" aria-hidden>
+            ♥
+          </span>
+          <span className="cover-heart cover-heart-4" aria-hidden>
+            ♥
+          </span>
+          {imageOk ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src="/images/cover.jpg"
+              alt={`${rama.firstName} وريان`}
+              className="cover-photo"
+              draggable={false}
+              onError={() => setImageOk(false)}
+            />
+          ) : (
+            <span className="cover-fallback" aria-hidden>
+              <span className="cover-fallback-heart">♥</span>
+              <span className="cover-fallback-names">راما 🤍 ريان</span>
+            </span>
+          )}
           <span className="cover-vignette" aria-hidden />
+          <span className="cover-caption">{opening.coverCaption}</span>
         </button>
 
         <h1

@@ -11,6 +11,8 @@
   --text: #f3efe6;
   --text-soft: #c5bba8;
   --glow: rgba(232, 184, 106, 0.45);
+  --blush: #f2a6b3;
+  --blush-soft: #ffd9cf;
 }
 
 @theme inline {
@@ -754,6 +756,110 @@ body {
   pointer-events: none;
 }
 
+/* Caption + love-theme fallback */
+.cover-caption {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 4px 14px;
+  font-family: var(--font-arabic), "Noto Naskh Arabic", serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: #fff8f0;
+  background: rgba(90, 32, 48, 0.42);
+  border: 1px solid rgba(255, 217, 207, 0.42);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(31, 8, 18, 0.35);
+  pointer-events: none;
+}
+
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 9999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255, 248, 240, 0.9) 0%, rgba(255, 225, 210, 0.35) 35%, transparent 65%),
+    linear-gradient(150deg, #f3aeb9 0%, #ffd9cf 55%, #ffc39f 100%);
+  box-shadow:
+    0 0 0 2px rgba(255, 216, 154, 0.45),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.cover-fallback-heart {
+  font-size: 4rem;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 6px 20px rgba(150, 40, 70, 0.45);
+  animation: pulse-glow 3.2s ease-in-out infinite;
+}
+
+.cover-fallback-names {
+  font-family: var(--font-arabic), "Noto Naskh Arabic", serif;
+  font-size: 1.05rem;
+  color: #4a1f2b;
+  font-weight: 600;
+}
+
+.cover-heart {
+  position: absolute;
+  z-index: 4;
+  color: var(--blush);
+  font-size: 1rem;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(242, 166, 179, 0.6);
+  pointer-events: none;
+  animation: cover-heart-float 4.5s ease-in-out infinite;
+}
+
+.cover-heart-1 {
+  top: -6px;
+  left: 12%;
+  font-size: 1.2rem;
+  animation-delay: 0s;
+}
+
+.cover-heart-2 {
+  top: 18%;
+  right: -14px;
+  animation-delay: 0.9s;
+}
+
+.cover-heart-3 {
+  bottom: 12%;
+  left: -12px;
+  font-size: 0.85rem;
+  animation-delay: 1.7s;
+}
+
+.cover-heart-4 {
+  bottom: -6px;
+  right: 16%;
+  font-size: 1.05rem;
+  animation-delay: 2.4s;
+}
+
+@keyframes cover-heart-float {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(4px) scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.08);
+  }
+}
+
 .cover-ring {
   position: absolute;
   inset: -10px;
@@ -1035,6 +1141,8 @@ body {
   .lantern-spawn,
   .cover-breathe,
   .cover-ring,
+  .cover-heart,
+  .cover-fallback-heart,
   .cover-dive,
   .light-left,
   .light-right,
