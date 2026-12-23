@@ -2,12 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { mahmoudChat } from "@/content/rama";
+import type { SoftSoundHandle } from "./SoftSound";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
-type Props = { openTrigger?: number };
+type Props = {
+  openTrigger?: number;
+  soundRef?: { current: SoftSoundHandle | null };
+};
 
-export function MahmoodChat({ openTrigger }: Props) {
+export function MahmoodChat({ openTrigger, soundRef }: Props) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
@@ -21,6 +25,21 @@ export function MahmoodChat({ openTrigger }: Props) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const wasOnRef = useRef(false);
+
+  const setChatOpen = useCallback(
+    (next: boolean) => {
+      const sound = soundRef?.current;
+      if (next && !open) {
+        wasOnRef.current = sound?.isOn() ?? false;
+        if (wasOnRef.current) void sound?.mute();
+      } else if (!next && open) {
+        if (wasOnRef.current) void sound?.start();
+      }
+      setOpen(next);
+    },
+    [open, soundRef],
+  );
 
   const stopAudio = useCallback(() => {
     audioRef.current?.pause();
@@ -75,7 +94,7 @@ export function MahmoodChat({ openTrigger }: Props) {
   useEffect(() => () => stopAudio(), [stopAudio]);
 
   useEffect(() => {
-    if (openTrigger && openTrigger > 0) setOpen(true);
+    if (openTrigger && openTrigger > 0) setChatOpen(true);
   }, [openTrigger]);
 
   async function submit(e: FormEvent) {
@@ -112,9 +131,9 @@ export function MahmoodChat({ openTrigger }: Props) {
       {/* Floating bubble */}
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => setChatOpen(true)}
         aria-label={mahmoudChat.openAria}
-        className={`mc-bubble font-arabic fixed bottom-5 left-5 z-40 flex items-center gap-2 rounded-full border border-lantern/45 bg-sky-deep/90 px-4 py-3 text-sm text-lantern shadow-[0_0_32px_rgba(255,216,154,0.22)] backdrop-blur-md transition hover:border-lantern/80 hover:bg-sky-mid/90 ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
+        className={`mc-bubble font-arabic fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full border border-lantern/45 bg-sky-deep/90 px-4 py-3 text-sm text-lantern shadow-[0_0_32px_rgba(255,216,154,0.22)] backdrop-blur-md transition hover:border-lantern/80 hover:bg-sky-mid/90 ${open ? "pointer-events-none opacity-0" : "opacity-100"}`}
       >
         <span className="mc-bubble-star text-base leading-none">✦</span>
         <span>{mahmoudChat.title}</span>
@@ -125,7 +144,7 @@ export function MahmoodChat({ openTrigger }: Props) {
           <button
             type="button"
             aria-label={mahmoudChat.closeAria}
-            onClick={() => setOpen(false)}
+            onClick={() => setChatOpen(false)}
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
 
@@ -166,7 +185,7 @@ export function MahmoodChat({ openTrigger }: Props) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setOpen(false)}
+                  onClick={() => setChatOpen(false)}
                   aria-label={mahmoudChat.closeAria}
                   className="grid h-8 w-8 place-items-center rounded-full border border-white/15 text-mist transition hover:text-text"
                 >

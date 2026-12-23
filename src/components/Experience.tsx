@@ -316,7 +316,7 @@ export function Experience() {
       </main>
 
       {(mode === "hub" || mode === "close") && (
-        <MahmoodChat openTrigger={chatTrigger} />
+        <MahmoodChat openTrigger={chatTrigger} soundRef={soundRef} />
       )}
     </div>
   );

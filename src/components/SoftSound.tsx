@@ -10,6 +10,8 @@ import {
 
 export type SoftSoundHandle = {
   start: () => Promise<void>;
+  mute: () => Promise<void>;
+  isOn: () => boolean;
   playMusic: (src: string) => Promise<void>;
   backToLove: () => Promise<void>;
 };
@@ -21,6 +23,12 @@ export const SoftSound = forwardRef<SoftSoundHandle>(function SoftSound(
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedRef = useRef(false);
   const [on, setOn] = useState(false);
+  const onRef = useRef(false);
+
+  function setOnState(value: boolean) {
+    onRef.current = value;
+    setOn(value);
+  }
 
   async function fadeTo(audio: HTMLAudioElement, target: number, ms = 1400) {
     const from = audio.volume;
@@ -40,19 +48,19 @@ export const SoftSound = forwardRef<SoftSoundHandle>(function SoftSound(
     const audio = audioRef.current;
     if (!audio) return;
     if (!audio.paused && startedRef.current) {
-      setOn(true);
+      setOnState(true);
       return;
     }
     try {
       const first = !startedRef.current;
       await audio.play();
       startedRef.current = true;
-      setOn(true);
+      setOnState(true);
       if (first || audio.volume < 0.4) {
         await fadeTo(audio, 0.55, first ? 1600 : 800);
       }
     } catch {
-      setOn(false);
+      setOnState(false);
     }
   }
 
@@ -66,10 +74,10 @@ export const SoftSound = forwardRef<SoftSoundHandle>(function SoftSound(
     try {
       await audio.play();
       startedRef.current = true;
-      setOn(true);
+      setOnState(true);
       await fadeTo(audio, 0.55, 1200);
     } catch {
-      setOn(false);
+      setOnState(false);
     }
   }
 
@@ -77,7 +85,11 @@ export const SoftSound = forwardRef<SoftSoundHandle>(function SoftSound(
     await playMusic("/audio/love.mp3");
   }
 
-  useImperativeHandle(ref, () => ({ start, playMusic, backToLove }), []);
+  useImperativeHandle(
+    ref,
+    () => ({ start, mute, isOn: () => onRef.current, playMusic, backToLove }),
+    [],
+  );
 
   useEffect(() => {
     const audio = new Audio("/audio/love.mp3");
@@ -111,7 +123,7 @@ export const SoftSound = forwardRef<SoftSoundHandle>(function SoftSound(
     if (!audio) return;
     await fadeTo(audio, 0.0001, 400);
     audio.pause();
-    setOn(false);
+    setOnState(false);
   }
 
   return (
