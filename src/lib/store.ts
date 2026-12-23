@@ -43,6 +43,7 @@ async function readAll(): Promise<{ items: StoredMessage[]; etag: string | null 
       const res = await get(BLOB_KEY, {
         token: process.env.BLOB_READ_WRITE_TOKEN,
         access: "private",
+        useCache: false,
       });
       if (!res || res.statusCode !== 200 || !res.stream) {
         return { items: [], etag: null };
