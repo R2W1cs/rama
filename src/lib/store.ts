@@ -23,6 +23,12 @@ function useBlob(): boolean {
   return !!process.env.BLOB_READ_WRITE_TOKEN;
 }
 
+function cleanEtag(etag: string | undefined | null): string | null {
+  if (!etag) return null;
+  const cleaned = etag.replace(/^W\//, "").replace(/^"|"$/g, "");
+  return cleaned || null;
+}
+
 function sanitize(parsed: unknown): StoredMessage[] {
   if (!Array.isArray(parsed)) return [];
   return parsed
@@ -49,7 +55,7 @@ async function readAll(): Promise<{ items: StoredMessage[]; etag: string | null 
         return { items: [], etag: null };
       }
       const text = await new Response(res.stream).text();
-      return { items: sanitize(JSON.parse(text)), etag: res.blob.etag || null };
+      return { items: sanitize(JSON.parse(text)), etag: cleanEtag(res.blob.etag) };
     } catch {
       return { items: [], etag: null };
     }

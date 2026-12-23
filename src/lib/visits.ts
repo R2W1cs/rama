@@ -39,6 +39,12 @@ function empty(): VisitData {
   };
 }
 
+function cleanEtag(etag: string | undefined | null): string | null {
+  if (!etag) return null;
+  const cleaned = etag.replace(/^W\//, "").replace(/^"|"$/g, "");
+  return cleaned || null;
+}
+
 function sanitize(parsed: unknown): VisitData {
   if (!parsed || typeof parsed !== "object") return empty();
   const d = parsed as Partial<VisitData>;
@@ -83,7 +89,7 @@ async function readAll(): Promise<{ data: VisitData; etag: string | null }> {
         return { data: empty(), etag: null };
       }
       const text = await new Response(res.stream).text();
-      return { data: sanitize(JSON.parse(text)), etag: res.blob.etag || null };
+      return { data: sanitize(JSON.parse(text)), etag: cleanEtag(res.blob.etag) };
     } catch {
       return { data: empty(), etag: null };
     }
