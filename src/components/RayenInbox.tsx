@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { rayenInbox } from "@/content/rama";
 import type { MessageKind, StoredMessage } from "@/lib/store";
+import type { VisitStats } from "@/lib/visits";
 
 type Props = { onLogout: () => void };
 
@@ -28,6 +29,7 @@ function formatDate(iso: string): string {
 
 export function RayenInbox({ onLogout }: Props) {
   const [messages, setMessages] = useState<StoredMessage[]>([]);
+  const [stats, setStats] = useState<VisitStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "rama">("all");
   const [copied, setCopied] = useState(false);
@@ -44,6 +46,11 @@ export function RayenInbox({ onLogout }: Props) {
       };
       if (!res.ok || !data.ok) throw new Error("unauthorized");
       setMessages(data.messages ?? []);
+      const s = await fetch("/api/visits", { cache: "no-store" });
+      if (s.ok) {
+        const sd = (await s.json()) as { ok?: boolean; stats?: VisitStats };
+        setStats(sd.stats ?? null);
+      }
     } catch {
       setError("");
       onLogout();
@@ -142,6 +149,45 @@ export function RayenInbox({ onLogout }: Props) {
           {rayenInbox.filterRama}
         </button>
       </div>
+
+      {stats && (
+        <div className="mt-6 rounded-2xl border border-lantern/20 bg-lantern/[0.05] px-5 py-4">
+          <p className="font-arabic text-center text-xs tracking-widest text-lantern/85">
+            {rayenInbox.stats.title}
+          </p>
+          {stats.totalVisits === 0 ? (
+            <p className="font-arabic mt-2 text-center text-xs text-mist">
+              {rayenInbox.stats.never}
+            </p>
+          ) : (
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p className="font-arabic text-2xl text-text">{stats.totalVisits}</p>
+                <p className="font-arabic mt-1 text-[0.7rem] text-mist">
+                  {rayenInbox.stats.total}
+                </p>
+              </div>
+              <div>
+                <p className="font-arabic text-2xl text-text">{stats.uniqueVisitors}</p>
+                <p className="font-arabic mt-1 text-[0.7rem] text-mist">
+                  {rayenInbox.stats.unique}
+                </p>
+              </div>
+              <div>
+                <p className="font-arabic text-2xl text-text">{stats.today}</p>
+                <p className="font-arabic mt-1 text-[0.7rem] text-mist">
+                  {rayenInbox.stats.today}
+                </p>
+              </div>
+            </div>
+          )}
+          {stats.lastVisitAt && (
+            <p className="font-arabic mt-3 text-center text-[0.7rem] text-mist/70">
+              {rayenInbox.stats.last}: {formatDate(stats.lastVisitAt)}
+            </p>
+          )}
+        </div>
+      )}
 
       {loading ? (
         <p className="font-arabic mt-14 text-center text-sm text-mist">…</p>

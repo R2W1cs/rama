@@ -586,4 +586,12 @@ export const rayenInbox = {
   refresh: "حدّث",
   copy: "انسخ الكل",
   copied: "اننسخ الكل",
+  stats: {
+    title: "الزيارات",
+    total: "كل الزيارات",
+    unique: "زوّار مختلفين",
+    today: "اليوم",
+    last: "آخر زيارة",
+    never: "لسّا ما في زيارات",
+  },
 };

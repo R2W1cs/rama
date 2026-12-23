@@ -17,6 +17,7 @@ import {
 } from "@/content/rama";
 import { markCompletion, readProgress, type Progress } from "@/lib/progress";
 import { readLastSurprise, writeLastSurprise } from "@/lib/surprise";
+import { logVisit } from "@/lib/visitor";
 import { CoverIntro } from "./CoverIntro";
 import { HerWords } from "./HerWords";
 import { LoveMessage } from "./LoveMessage";
@@ -53,6 +54,7 @@ export function Experience() {
   const soundRef = useRef<SoftSoundHandle>(null);
 
   useEffect(() => {
+    logVisit();
     const p = readProgress();
     setProgress(p);
     setMode(p.completions > 0 ? "hub" : "open");
