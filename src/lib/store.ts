@@ -37,52 +37,35 @@ function sanitize(parsed: unknown): StoredMessage[] {
     .slice(-MAX);
 }
 
-async function readAll(): Promise<StoredMessage[]> {
+async function readAll(): Promise<{ items: StoredMessage[]; etag: string | null }> {
   if (useBlob()) {
     try {
       const res = await get(BLOB_KEY, {
         token: process.env.BLOB_READ_WRITE_TOKEN,
         access: "private",
       });
-      if (!res || res.statusCode !== 200 || !res.stream) return [];
+      if (!res || res.statusCode !== 200 || !res.stream) {
+        return { items: [], etag: null };
+      }
       const text = await new Response(res.stream).text();
-      return sanitize(JSON.parse(text));
+      return { items: sanitize(JSON.parse(text)), etag: res.blob.etag || null };
     } catch {
-      return [];
+      return { items: [], etag: null };
     }
   }
   try {
     const raw = await fs.readFile(FILE, "utf8");
-    return sanitize(JSON.parse(raw));
+    return { items: sanitize(JSON.parse(raw)), etag: null };
   } catch {
-    return [];
+    return { items: [], etag: null };
   }
-}
-
-async function writeAll(items: StoredMessage[]): Promise<void> {
-  const payload = JSON.stringify(items.slice(-MAX));
-  if (useBlob()) {
-    await put(BLOB_KEY, payload, {
-      token: process.env.BLOB_READ_WRITE_TOKEN,
-      access: "private",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-      cacheControlMaxAge: 0,
-    });
-    return;
-  }
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tmp = `${FILE}.${randomUUID()}.tmp`;
-  await fs.writeFile(tmp, payload, "utf8");
-  await fs.rename(tmp, FILE);
 }
 
 export async function getMessages(): Promise<StoredMessage[]> {
-  return readAll();
+  return (await readAll()).items;
 }
 
-/** Serialize appends so concurrent requests never clobber each other. */
+/** Serialize appends within a process; use ETag ifMatch for cross-instance safety. */
 export function appendMessage(
   kind: MessageKind,
   text: string,
@@ -98,9 +81,33 @@ export function appendMessage(
     at: new Date().toISOString(),
   };
   const task = queue.then(async () => {
-    const items = await readAll();
+    if (useBlob()) {
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const { items, etag } = await readAll();
+        items.push(entry);
+        try {
+          await put(BLOB_KEY, JSON.stringify(items.slice(-MAX)), {
+            token: process.env.BLOB_READ_WRITE_TOKEN,
+            access: "private",
+            addRandomSuffix: false,
+            allowOverwrite: true,
+            contentType: "application/json",
+            cacheControlMaxAge: 0,
+            ...(etag ? { ifMatch: etag } : {}),
+          });
+          return entry;
+        } catch (err) {
+          // Precondition failed means another instance wrote first — retry with fresh ETag.
+          if (attempt === 5) throw err;
+        }
+      }
+    }
+    const { items } = await readAll();
     items.push(entry);
-    await writeAll(items);
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    const tmp = `${FILE}.${randomUUID()}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify(items.slice(-MAX)), "utf8");
+    await fs.rename(tmp, FILE);
     return entry;
   });
   queue = task.catch(() => undefined);
