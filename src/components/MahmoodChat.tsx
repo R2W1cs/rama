@@ -2,9 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { mahmoudChat } from "@/content/rama";
+import {
+  readChatHistory,
+  writeChatHistory,
+  type ChatTurn,
+} from "@/lib/chatHistory";
 import type { SoftSoundHandle } from "./SoftSound";
 
-type Turn = { role: "user" | "assistant"; content: string };
+type Turn = ChatTurn;
 
 type Props = {
   openTrigger?: number;
@@ -14,6 +19,7 @@ type Props = {
 export function MahmoodChat({ openTrigger, soundRef }: Props) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -77,6 +83,15 @@ export function MahmoodChat({ openTrigger, soundRef }: Props) {
     },
     [stopAudio],
   );
+
+  useEffect(() => {
+    setTurns(readChatHistory());
+    setLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (loaded) writeChatHistory(turns);
+  }, [turns, loaded]);
 
   useEffect(() => {
     const el = scrollRef.current;
