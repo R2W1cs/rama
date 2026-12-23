@@ -6,6 +6,7 @@ import {
   from,
   letter,
   loveVideo,
+  mahmoudChat,
   pickSurprise,
   rama,
   returnLine,
@@ -19,6 +20,7 @@ import { readLastSurprise, writeLastSurprise } from "@/lib/surprise";
 import { CoverIntro } from "./CoverIntro";
 import { HerWords } from "./HerWords";
 import { LoveMessage } from "./LoveMessage";
+import { MahmoodChat } from "./MahmoodChat";
 import { SoftSound, type SoftSoundHandle } from "./SoftSound";
 import { Starfield } from "./Starfield";
 import { SurpriseMessage } from "./SurpriseMessage";
@@ -47,6 +49,7 @@ export function Experience() {
   const [lineIndex, setLineIndex] = useState(0);
   const [letterIndex, setLetterIndex] = useState(0);
   const [surprise, setSurprise] = useState<Surprise | null>(null);
+  const [chatTrigger, setChatTrigger] = useState(0);
   const soundRef = useRef<SoftSoundHandle>(null);
 
   useEffect(() => {
@@ -183,6 +186,27 @@ export function Experience() {
             </button>
 
             <HerWords />
+
+            <button
+              type="button"
+              onClick={() => setChatTrigger((n) => n + 1)}
+              className="group relative mt-6 flex w-full items-center gap-4 overflow-hidden rounded-2xl border border-lantern/30 bg-gradient-to-l from-lantern/[0.10] via-white/[0.04] to-transparent px-5 py-5 text-right transition hover:border-lantern/60 hover:from-lantern/[0.16]"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-lantern/40 bg-lantern/10 text-lg text-lantern">
+                ✦
+              </span>
+              <span className="min-w-0">
+                <span className="font-arabic block text-xs text-lantern">
+                  {mahmoudChat.label}
+                </span>
+                <span className="font-arabic mt-1 block text-lg text-text">
+                  {mahmoudChat.title}
+                </span>
+                <span className="font-arabic mt-1 block text-sm text-mist">
+                  {mahmoudChat.sub}
+                </span>
+              </span>
+            </button>
           </section>
         )}
 
@@ -290,6 +314,10 @@ export function Experience() {
           />
         )}
       </main>
+
+      {(mode === "hub" || mode === "close") && (
+        <MahmoodChat openTrigger={chatTrigger} />
+      )}
     </div>
   );
 }

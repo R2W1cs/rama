@@ -1132,7 +1132,54 @@ body {
   animation-play-state: paused !important;
 }
 
+/* ---------- Mahmoud chat / Rayen inbox ---------- */
+.mc-bubble-star {
+  animation: pulse-glow 3.6s ease-in-out infinite;
+}
+
+.mc-bubble {
+  animation: mc-bubble-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mc-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mc-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 184, 106, 0.25) transparent;
+}
+
+.mc-bubble-user,
+.mc-bubble-ai {
+  animation: her-note-in 0.4s ease both;
+}
+
+.mc-bubble-ai {
+  background-image: radial-gradient(
+    circle at 100% 0%,
+    rgba(255, 216, 154, 0.12),
+    transparent 60%
+  );
+}
+
+.ri-card {
+  animation: her-note-in 0.45s ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mc-bubble,
+  .mc-bubble-star,
+  .mc-bubble-user,
+  .mc-bubble-ai,
+  .ri-card,
   .animate-rise,
   .animate-scene,
   .animate-float,

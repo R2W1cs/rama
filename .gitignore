@@ -48,3 +48,7 @@ next-env.d.ts
 
 # internal agent memory
 .workbuddy-ai/
+
+# local inbox messages
+/data/
+.env*.local

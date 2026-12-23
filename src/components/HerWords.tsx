@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { herSpace } from "@/content/rama";
+import { herSpace, mahmoudChat } from "@/content/rama";
 import { addNote, readNotes, removeNote, type Note } from "@/lib/notes";
 
 export function HerWords() {
@@ -9,6 +9,8 @@ export function HerWords() {
   const [text, setText] = useState("");
   const [saved, setSaved] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sendError, setSendError] = useState(false);
+  const [sending, setSending] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -72,27 +74,48 @@ export function HerWords() {
             {notes.length > 0 && (
               <button
                 type="button"
+                disabled={sending}
                 onClick={async () => {
-                  const text = `${herSpace.shareTitle}\n\n${notes
-                    .map((n) => `• ${n.text}  (${herSpace.date(n.at)})`)
-                    .join("\n")}`;
+                  setSending(true);
+                  setSendError(false);
                   try {
-                    await navigator.clipboard.writeText(text);
-                    setSent(true);
-                    window.setTimeout(() => setSent(false), 4200);
+                    const results = await Promise.all(
+                      notes.map((n) =>
+                        fetch("/api/messages", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ kind: "note", text: n.text }),
+                        }).then((r) => r.ok),
+                      ),
+                    );
+                    if (results.every(Boolean)) {
+                      setSent(true);
+                      window.setTimeout(() => setSent(false), 4200);
+                    } else {
+                      setSendError(true);
+                      window.setTimeout(() => setSendError(false), 4200);
+                    }
                   } catch {
-                    inputRef.current?.focus();
+                    setSendError(true);
+                    window.setTimeout(() => setSendError(false), 4200);
+                  } finally {
+                    setSending(false);
                   }
                 }}
-                className="font-arabic rounded-full border border-ember/30 px-4 py-2 text-xs text-lantern transition hover:border-ember/60"
+                className="font-arabic rounded-full border border-ember/30 px-4 py-2 text-xs text-lantern transition hover:border-ember/60 disabled:opacity-50"
               >
-                {herSpace.share}
+                {sending ? "…" : herSpace.share}
               </button>
             )}
           </div>
           {sent && (
             <p className="font-arabic animate-rise mt-2 text-center text-xs text-lantern">
-              {herSpace.shared}
+              {mahmoudChat.sentToRayen}
+            </p>
+          )}
+          {sendError && (
+            <p className="font-arabic animate-rise mt-2 text-center text-xs text-ember">
+              {mahmoudChat.sendToRayenError}
             </p>
           )}
           <p className="font-arabic mt-2 text-center text-[0.7rem] text-mist/60">
