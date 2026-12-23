@@ -24,7 +24,6 @@ export function MahmoodChat({ openTrigger, soundRef }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [voiceOn, setVoiceOn] = useState(true);
-  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const [ttsError, setTtsError] = useState("");
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -37,9 +36,11 @@ export function MahmoodChat({ openTrigger, soundRef }: Props) {
     (next: boolean) => {
       const sound = soundRef?.current;
       if (next && !open) {
+        // Stop the background song instantly and keep it suppressed while chatting.
         wasOnRef.current = sound?.isOn() ?? false;
-        if (wasOnRef.current) void sound?.mute();
+        sound?.pauseForChat();
       } else if (!next && open) {
+        sound?.resumeAfterChat();
         if (wasOnRef.current) void sound?.start();
       }
       setOpen(next);
@@ -54,11 +55,10 @@ export function MahmoodChat({ openTrigger, soundRef }: Props) {
       URL.revokeObjectURL(urlRef.current);
       urlRef.current = null;
     }
-    setSpeakingIdx(null);
   }, []);
 
   const speak = useCallback(
-    async (value: string, idx: number) => {
+    async (value: string) => {
       stopAudio();
       try {
         const res = await fetch("/api/tts", {
@@ -72,7 +72,6 @@ export function MahmoodChat({ openTrigger, soundRef }: Props) {
         urlRef.current = url;
         const audio = new Audio(url);
         audioRef.current = audio;
-        setSpeakingIdx(idx);
         audio.onended = () => stopAudio();
         audio.onerror = () => stopAudio();
         await audio.play();
@@ -129,10 +128,9 @@ export function MahmoodChat({ openTrigger, soundRef }: Props) {
       });
       const data = (await res.json()) as { ok?: boolean; reply?: string };
       if (!res.ok || !data.ok || !data.reply) throw new Error("chat");
-      const replyIdx = next.length;
       const withReply: Turn[] = [...next, { role: "assistant", content: data.reply }];
       setTurns(withReply);
-      if (voiceOn) void speak(data.reply, replyIdx);
+      if (voiceOn) void speak(data.reply);
     } catch {
       setError(mahmoudChat.error);
       setTurns(turns);
@@ -236,29 +234,6 @@ export function MahmoodChat({ openTrigger, soundRef }: Props) {
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{t.content}</p>
-                    {t.role === "assistant" && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          speakingIdx === i
-                            ? stopAudio()
-                            : void speak(t.content, i)
-                        }
-                        className="mt-1.5 flex items-center gap-1.5 text-[0.7rem] text-lantern/80 transition hover:text-lantern"
-                        aria-label={
-                          speakingIdx === i
-                            ? mahmoudChat.stop
-                            : mahmoudChat.speak
-                        }
-                      >
-                        <span>{speakingIdx === i ? "■" : "♪"}</span>
-                        <span>
-                          {speakingIdx === i
-                            ? mahmoudChat.stop
-                            : mahmoudChat.speak}
-                        </span>
-                      </button>
-                    )}
                   </div>
                 </div>
               ))}
